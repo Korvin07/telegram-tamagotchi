@@ -1,0 +1,1052 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Тамагочи Питомец - Telegram</title>
+    
+    <!-- Telegram Web App SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <!-- Telegram Games API -->
+    <script src="https://telegram.org/js/games.js"></script>
+    
+    <style>
+        /* RESET */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+        }
+        
+        /* БАЗОВЫЕ СТИЛИ */
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+        
+        /* КОНТЕЙНЕР */
+        .container {
+            max-width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 20px;
+            padding: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+            margin: 0 auto;
+        }
+        
+        /* ШАПКА TELEGRAM */
+        .telegram-header {
+            background: linear-gradient(45deg, #0088cc, #34b7f1);
+            color: white;
+            padding: 12px 15px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .telegram-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+            margin: 0;
+        }
+        
+        /* ЗАГОЛОВОК ИГРЫ */
+        .game-title {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .game-title h1 {
+            font-size: 28px;
+            color: #2d3436;
+            margin-bottom: 8px;
+        }
+        
+        .pet-name {
+            font-size: 22px;
+            color: #e84393;
+            font-weight: bold;
+        }
+        
+        /* ИНФОРМАЦИЯ О ПОЛЬЗОВАТЕЛЕ */
+        .user-info {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            text-align: center;
+            border-left: 4px solid #4dabf7;
+            font-size: 14px;
+        }
+        
+        /* СТАТУСЫ ПИТОМЦА */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.08);
+            transition: transform 0.2s;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .stat-title {
+            font-size: 13px;
+            color: #636e72;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #e84393;
+        }
+        
+        /* КОНТЕЙНЕР ПИТОМЦА */
+        .pet-container {
+            width: 220px;
+            height: 220px;
+            margin: 20px auto;
+            background: linear-gradient(135deg, #f6d365 0%, #fda085 100%);
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+            border: 8px solid #ffd166;
+        }
+        
+        /* ПИТОМЕЦ */
+        .pet {
+            width: 140px;
+            height: 140px;
+            position: relative;
+        }
+        
+        .pet-body {
+            width: 120px;
+            height: 120px;
+            background: #4ecdc4;
+            border-radius: 50%;
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            transition: background-color 0.3s;
+        }
+        
+        .pet-face {
+            position: absolute;
+            width: 80px;
+            height: 60px;
+            top: 30px;
+            left: 30px;
+        }
+        
+        .pet-eyes {
+            display: flex;
+            justify-content: space-between;
+            padding: 0 10px;
+        }
+        
+        .eye {
+            width: 16px;
+            height: 16px;
+            background: #2d3436;
+            border-radius: 50%;
+        }
+        
+        .pet-mouth {
+            width: 30px;
+            height: 15px;
+            background: #ff6b6b;
+            border-radius: 0 0 15px 15px;
+            margin: 12px auto 0;
+            transition: all 0.3s;
+        }
+        
+        /* СОСТОЯНИЯ ПИТОМЦА */
+        .pet.happy .pet-body { background: #ffd166; }
+        .pet.hungry .pet-body { background: #ff9a8b; }
+        .pet.sick .pet-body { background: #95e1d3; }
+        .pet.sleeping .pet-body { background: #a8e6cf; }
+        
+        .pet.happy .pet-mouth {
+            border-radius: 15px 15px 0 0;
+            height: 20px;
+        }
+        
+        .pet.sad .pet-mouth {
+            border-radius: 15px;
+            height: 8px;
+            width: 25px;
+        }
+        
+        /* СЧЕТ */
+        .score-display {
+            background: linear-gradient(45deg, #ffd166, #ffb347);
+            color: #2d3436;
+            padding: 12px 20px;
+            border-radius: 50px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 18px;
+            margin: 20px auto;
+            max-width: 280px;
+            box-shadow: 0 4px 15px rgba(255, 179, 71, 0.3);
+        }
+        
+        /* СООБЩЕНИЕ О СТАТУСЕ */
+        .status-message {
+            background: #fff9c4;
+            padding: 15px;
+            border-radius: 12px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 16px;
+            color: #5d4037;
+            border: 2px dashed #ffd166;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        /* КНОПКИ ДЕЙСТВИЙ */
+        .actions-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .action-btn {
+            padding: 16px 10px;
+            border: none;
+            border-radius: 12px;
+            font-size: 14px;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-btn:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 3px rgba(0, 0, 0, 0.1);
+        }
+        
+        .action-btn .icon {
+            font-size: 24px;
+            margin-bottom: 6px;
+        }
+        
+        /* ЦВЕТА КНОПОК */
+        .feed-btn { background: linear-gradient(45deg, #00b09b, #96c93d); }
+        .play-btn { background: linear-gradient(45deg, #ff9a9e, #fad0c4); }
+        .clean-btn { background: linear-gradient(45deg, #a1c4fd, #c2e9fb); }
+        .heal-btn { background: linear-gradient(45deg, #ffecd2, #fcb69f); }
+        .sleep-btn { background: linear-gradient(45deg, #d4fc79, #96e6a1); }
+        .share-btn { 
+            background: linear-gradient(45deg, #0088cc, #34b7f1);
+            grid-column: span 2;
+            margin-top: 10px;
+        }
+        
+        /* ИНФО ТЕКСТ */
+        .info-text {
+            text-align: center;
+            color: #636e72;
+            font-size: 12px;
+            margin-top: 20px;
+            padding: 10px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+        
+        /* АДАПТИВНОСТЬ */
+        @media (min-width: 480px) {
+            .container {
+                max-width: 450px;
+                padding: 25px;
+            }
+            
+            .actions-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .share-btn {
+                grid-column: span 1;
+                margin-top: 0;
+            }
+        }
+        
+        /* АНИМАЦИИ */
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .pet.happy {
+            animation: bounce 1s ease infinite;
+        }
+        
+        .pet.playing {
+            animation: pulse 0.5s ease infinite;
+        }
+        
+        /* СКРЫТЫЕ ЭЛЕМЕНТЫ */
+        .hidden {
+            display: none;
+        }
+        
+        /* ЗАГРУЗКА */
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #636e72;
+        }
+        
+        /* ОШИБКА */
+        .error {
+            background: #ff6b6b;
+            color: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- ШАПКА TELEGRAM -->
+        <div class="telegram-header">
+            <h2>🎮 Тамагочи Питомец</h2>
+        </div>
+        
+        <!-- ЗАГОЛОВОК ИГРЫ -->
+        <div class="game-title">
+            <h1>🐣 Виртуальный Питомец</h1>
+            <div class="pet-name" id="petName">Питомчик</div>
+        </div>
+        
+        <!-- ИНФОРМАЦИЯ О ПОЛЬЗОВАТЕЛЕ -->
+        <div class="user-info" id="userInfo">
+            Инициализация Telegram...
+        </div>
+        
+        <!-- СТАТИСТИКА ПИТОМЦА -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-title">Сытость</div>
+                <div class="stat-value" id="hunger">80%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Настроение</div>
+                <div class="stat-value" id="happiness">75%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Здоровье</div>
+                <div class="stat-value" id="health">90%</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-title">Чистота</div>
+                <div class="stat-value" id="cleanliness">85%</div>
+            </div>
+        </div>
+        
+        <!-- СЧЕТ ДЛЯ TELEGRAM -->
+        <div class="score-display">
+            Счет для Telegram: <span id="telegramScore">75</span> очков
+        </div>
+        
+        <!-- ПИТОМЕЦ -->
+        <div class="pet-container">
+            <div class="pet" id="pet">
+                <div class="pet-body"></div>
+                <div class="pet-face">
+                    <div class="pet-eyes">
+                        <div class="eye"></div>
+                        <div class="eye"></div>
+                    </div>
+                    <div class="pet-mouth"></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- СТАТУС -->
+        <div class="status-message" id="statusMessage">
+            Ваш питомец счастлив и здоров! 😊
+        </div>
+        
+        <!-- КНОПКИ ДЕЙСТВИЙ -->
+        <div class="actions-grid">
+            <button class="action-btn feed-btn" id="feedBtn">
+                <span class="icon">🍖</span>
+                Покормить
+            </button>
+            <button class="action-btn play-btn" id="playBtn">
+                <span class="icon">🎮</span>
+                Поиграть
+            </button>
+            <button class="action-btn clean-btn" id="cleanBtn">
+                <span class="icon">🛁</span>
+                Помыть
+            </button>
+            <button class="action-btn heal-btn" id="healBtn">
+                <span class="icon">💊</span>
+                Лечить
+            </button>
+            <button class="action-btn sleep-btn" id="sleepBtn">
+                <span class="icon">💤</span>
+                Уложить спать
+            </button>
+            <button class="action-btn share-btn" id="shareBtn">
+                <span class="icon">📤</span>
+                Поделиться
+            </button>
+        </div>
+        
+        <!-- ИНФОРМАЦИОННЫЙ ТЕКСТ -->
+        <div class="info-text">
+            <p>Игра автоматически сохраняется. Ваш прогресс привязан к аккаунту Telegram.</p>
+            <p style="margin-top: 5px; font-size: 11px;">ID: <span id="gameId">...</span></p>
+        </div>
+        
+        <!-- СКРЫТЫЙ ЭЛЕМЕНТ ДЛЯ СЧЕТА -->
+        <div class="hidden" id="tgScoreElement">75</div>
+    </div>
+
+    <script>
+        // ============================
+        // ИНИЦИАЛИЗАЦИЯ TELEGRAM
+        // ============================
+        let isTelegram = false;
+        let telegramData = {};
+        
+        function initTelegram() {
+            console.log('Инициализация Telegram...');
+            
+            // Способ 1: Telegram Web App (новый)
+            if (window.Telegram && Telegram.WebApp) {
+                console.log('Обнаружен Telegram WebApp');
+                isTelegram = true;
+                
+                const tg = Telegram.WebApp;
+                
+                // Расширяем на весь экран
+                tg.expand();
+                
+                // Меняем цвет фона
+                tg.setBackgroundColor('#667eea');
+                
+                // Настраиваем кнопку "Назад"
+                tg.BackButton.show();
+                tg.BackButton.onClick(() => {
+                    tg.close();
+                });
+                
+                // Собираем данные пользователя
+                telegramData = {
+                    user_id: tg.initDataUnsafe.user?.id,
+                    chat_id: tg.initDataUnsafe.chat?.id,
+                    first_name: tg.initDataUnsafe.user?.first_name,
+                    username: tg.initDataUnsafe.user?.username,
+                    language_code: tg.initDataUnsafe.user?.language_code
+                };
+                
+                console.log('Telegram данные:', telegramData);
+                
+                // Обновляем информацию о пользователе
+                const userInfo = document.getElementById('userInfo');
+                if (userInfo && telegramData.first_name) {
+                    userInfo.innerHTML = `
+                        <strong>Привет, ${telegramData.first_name}!</strong><br>
+                        <small>ID: ${telegramData.user_id || 'неизвестен'}</small>
+                    `;
+                }
+                
+                return true;
+            }
+            // Способ 2: Telegram Games API (старый)
+            else if (window.TelegramGameProxy) {
+                console.log('Обнаружен Telegram Games API');
+                isTelegram = true;
+                telegramData = TelegramGameProxy.initParams || {};
+                
+                console.log('Games API данные:', telegramData);
+                
+                // Обновляем информацию о пользователе
+                const userInfo = document.getElementById('userInfo');
+                if (userInfo) {
+                    userInfo.innerHTML = `<strong>Игра запущена в Telegram</strong>`;
+                }
+                
+                return true;
+            }
+            // Способ 3: Параметры URL (тестирование)
+            else {
+                const urlParams = new URLSearchParams(window.location.search);
+                const userId = urlParams.get('user_id');
+                
+                if (userId) {
+                    console.log('Обнаружены параметры URL');
+                    telegramData = {
+                        user_id: userId,
+                        chat_id: urlParams.get('chat_id'),
+                        first_name: 'Тестовый пользователь'
+                    };
+                    
+                    const userInfo = document.getElementById('userInfo');
+                    if (userInfo) {
+                        userInfo.innerHTML = `<strong>Тестовый режим</strong><br>ID: ${userId}`;
+                    }
+                } else {
+                    console.log('Telegram не обнаружен, работаем в браузере');
+                    const userInfo = document.getElementById('userInfo');
+                    if (userInfo) {
+                        userInfo.innerHTML = `<strong>Режим браузера</strong><br>Данные сохраняются локально`;
+                    }
+                }
+                
+                return false;
+            }
+        }
+        
+        // ============================
+        // КЛАСС ВИРТУАЛЬНОГО ПИТОМЦА
+        // ============================
+        class VirtualPet {
+            constructor() {
+                this.isTelegram = isTelegram;
+                this.telegramData = telegramData;
+                
+                // Генерация уникального ID
+                this.userId = telegramData.user_id || 'local_' + Math.random().toString(36).substr(2, 9);
+                this.gameId = `pet_${this.userId}_${Date.now().toString(36)}`;
+                
+                // Основные параметры (0-100)
+                this.hunger = 80;
+                this.happiness = 75;
+                this.health = 90;
+                this.cleanliness = 85;
+                this.energy = 95;
+                this.age = 1;
+                this.name = "Питомчик";
+                this.isSleeping = false;
+                this.isSick = false;
+                
+                // Время
+                this.lastUpdate = Date.now();
+                this.currentAnimation = '';
+                
+                // Загружаем сохраненное состояние
+                this.load();
+                
+                // Обновляем счет для Telegram
+                this.updateTelegramScore();
+                
+                console.log('Питомец создан:', {
+                    userId: this.userId,
+                    name: this.name,
+                    isTelegram: this.isTelegram
+                });
+            }
+            
+            // ОБНОВЛЕНИЕ СОСТОЯНИЯ
+            update() {
+                const now = Date.now();
+                const timePassed = now - this.lastUpdate;
+                
+                // Обновляем каждые 10 секунд
+                if (timePassed > 10000) {
+                    const minutesPassed = timePassed / (1000 * 60);
+                    
+                    if (!this.isSleeping) {
+                        this.hunger = Math.max(0, this.hunger - minutesPassed * 0.5);
+                        this.happiness = Math.max(0, this.happiness - minutesPassed * 0.3);
+                        this.energy = Math.max(0, this.energy - minutesPassed * 0.4);
+                    } else {
+                        // Во сне энергия восстанавливается
+                        this.energy = Math.min(100, this.energy + minutesPassed * 1);
+                        if (this.energy >= 100) {
+                            this.wakeUp();
+                        }
+                    }
+                    
+                    // Чистота уменьшается
+                    this.cleanliness = Math.max(0, this.cleanliness - minutesPassed * 0.2);
+                    
+                    // Обновляем здоровье
+                    this.updateHealth();
+                    
+                    // Стареем
+                    if (timePassed > 300000) { // 5 минут
+                        this.age += 1;
+                    }
+                    
+                    this.lastUpdate = now;
+                    this.save();
+                    this.updateTelegramScore();
+                    
+                    return true;
+                }
+                
+                return false;
+            }
+            
+            // ОБНОВЛЕНИЕ ЗДОРОВЬЯ
+            updateHealth() {
+                let healthChange = 0;
+                
+                if (this.hunger < 30) healthChange -= 0.5;
+                if (this.cleanliness < 40) healthChange -= 0.5;
+                if (this.happiness < 20) healthChange -= 0.3;
+                
+                if (this.hunger > 70 && this.cleanliness > 70 && this.happiness > 70) {
+                    healthChange += 0.2;
+                }
+                
+                this.health = Math.max(0, Math.min(100, this.health + healthChange));
+                
+                if (this.health < 30 && !this.isSick) {
+                    this.isSick = true;
+                } else if (this.health > 70 && this.isSick) {
+                    this.isSick = false;
+                }
+            }
+            
+            // ОБНОВЛЕНИЕ СЧЕТА ДЛЯ TELEGRAM
+            updateTelegramScore() {
+                // Вычисляем общий счет
+                const totalScore = Math.floor(
+                    (this.hunger + this.happiness + this.health + this.cleanliness) / 4
+                );
+                
+                // Сохраняем в скрытый элемент
+                const tgScoreElement = document.getElementById('tgScoreElement');
+                if (tgScoreElement) {
+                    tgScoreElement.textContent = totalScore;
+                }
+                
+                // Обновляем отображаемый счет
+                const scoreElement = document.getElementById('telegramScore');
+                if (scoreElement) {
+                    scoreElement.textContent = totalScore;
+                }
+                
+                return totalScore;
+            }
+            
+            // ПОДЕЛИТЬСЯ РЕЗУЛЬТАТОМ
+            shareScore() {
+                if (isTelegram && window.TelegramGameProxy && TelegramGameProxy.shareScore) {
+                    const score = this.updateTelegramScore();
+                    
+                    try {
+                        TelegramGameProxy.shareScore({ score: score });
+                        this.showMessage("Результат отправлен! 📤");
+                        return true;
+                    } catch (error) {
+                        console.error('Ошибка при отправке счета:', error);
+                        this.showMessage("Не удалось поделиться 😔");
+                        return false;
+                    }
+                } else {
+                    const score = this.updateTelegramScore();
+                    this.showMessage(`Ваш счет: ${score} очков! 🏆`);
+                    return false;
+                }
+            }
+            
+            // ДЕЙСТВИЯ С ПИТОМЦЕМ
+            feed() {
+                if (this.isSleeping) return "Питомец спит! 💤";
+                
+                this.hunger = Math.min(100, this.hunger + 25);
+                this.cleanliness = Math.max(0, this.cleanliness - 5);
+                this.happiness = Math.min(100, this.happiness + 5);
+                this.currentAnimation = 'eating';
+                
+                setTimeout(() => { this.currentAnimation = ''; }, 1000);
+                this.save();
+                this.updateTelegramScore();
+                
+                return "Питомец покормлен! 🍖";
+            }
+            
+            play() {
+                if (this.isSleeping) return "Питомец спит! 💤";
+                if (this.energy < 20) return "Питомец слишком устал для игр 😴";
+                
+                this.happiness = Math.min(100, this.happiness + 20);
+                this.energy = Math.max(0, this.energy - 15);
+                this.hunger = Math.max(0, this.hunger - 10);
+                this.currentAnimation = 'playing';
+                
+                setTimeout(() => { this.currentAnimation = ''; }, 1000);
+                this.save();
+                this.updateTelegramScore();
+                
+                return "Отлично поиграли! 🎮";
+            }
+            
+            clean() {
+                if (this.isSleeping) return "Питомец спит! 💤";
+                
+                this.cleanliness = Math.min(100, this.cleanliness + 30);
+                this.happiness = Math.min(100, this.happiness + 10);
+                this.currentAnimation = 'cleaning';
+                
+                setTimeout(() => { this.currentAnimation = ''; }, 1000);
+                this.save();
+                this.updateTelegramScore();
+                
+                return "Питомец вымыт! 🛁";
+            }
+            
+            heal() {
+                if (this.isSleeping) return "Питомец спит! 💤";
+                
+                this.health = Math.min(100, this.health + 30);
+                if (this.health > 50) this.isSick = false;
+                this.happiness = Math.min(100, this.happiness + 5);
+                this.currentAnimation = 'healing';
+                
+                setTimeout(() => { this.currentAnimation = ''; }, 1000);
+                this.save();
+                this.updateTelegramScore();
+                
+                return "Питомец полечился! 💊";
+            }
+            
+            sleep() {
+                if (this.isSleeping) return "Питомец уже спит! 💤";
+                
+                this.isSleeping = true;
+                this.currentAnimation = 'sleeping';
+                this.save();
+                
+                return "Питомец уснул... 💤";
+            }
+            
+            wakeUp() {
+                if (!this.isSleeping) return "Питомец уже не спит!";
+                
+                this.isSleeping = false;
+                this.currentAnimation = '';
+                this.happiness = Math.min(100, this.happiness + 10);
+                this.save();
+                this.updateTelegramScore();
+                
+                return "Питомец проснулся! ⏰";
+            }
+            
+            // ПОЛУЧЕНИЕ СТАТУСА
+            getStatus() {
+                if (this.isSleeping) return "💤 Крепко спит";
+                if (this.isSick) return "😷 Чувствует себя плохо";
+                if (this.hunger < 20) return "🍽️ Очень голоден";
+                if (this.happiness < 20) return "😞 Сильно грустит";
+                if (this.cleanliness < 30) return "💩 Нужно помыться";
+                if (this.health < 40) return "🤕 Плохо себя чувствует";
+                if (this.happiness > 80) return "😊 Невероятно счастлив";
+                if (this.hunger > 80 && this.cleanliness > 80) return "🌟 В отличной форме";
+                
+                return "😊 Счастлив и здоров";
+            }
+            
+            // СОХРАНЕНИЕ
+            save() {
+                const petData = {
+                    hunger: this.hunger,
+                    happiness: this.happiness,
+                    health: this.health,
+                    cleanliness: this.cleanliness,
+                    energy: this.energy,
+                    age: this.age,
+                    name: this.name,
+                    isSleeping: this.isSleeping,
+                    isSick: this.isSick,
+                    gameId: this.gameId,
+                    lastUpdate: this.lastUpdate
+                };
+                
+                const key = `virtualPet_${this.userId}`;
+                localStorage.setItem(key, JSON.stringify(petData));
+                
+                // Обновляем ID игры в интерфейсе
+                const gameIdElement = document.getElementById('gameId');
+                if (gameIdElement) {
+                    gameIdElement.textContent = this.gameId.substring(0, 12) + '...';
+                }
+                
+                return true;
+            }
+            
+            // ЗАГРУЗКА
+            load() {
+                const key = `virtualPet_${this.userId}`;
+                const savedData = localStorage.getItem(key);
+                
+                if (savedData) {
+                    try {
+                        const petData = JSON.parse(savedData);
+                        
+                        this.hunger = petData.hunger || 80;
+                        this.happiness = petData.happiness || 75;
+                        this.health = petData.health || 90;
+                        this.cleanliness = petData.cleanliness || 85;
+                        this.energy = petData.energy || 95;
+                        this.age = petData.age || 1;
+                        this.name = petData.name || "Питомчик";
+                        this.isSleeping = petData.isSleeping || false;
+                        this.isSick = petData.isSick || false;
+                        this.gameId = petData.gameId || this.gameId;
+                        this.lastUpdate = petData.lastUpdate || Date.now();
+                        
+                        console.log('Состояние загружено');
+                        return true;
+                    } catch (error) {
+                        console.error('Ошибка загрузки:', error);
+                        return false;
+                    }
+                }
+                
+                console.log('Новый питомец создан');
+                return false;
+            }
+            
+            // СБРОС
+            reset() {
+                this.hunger = 80;
+                this.happiness = 75;
+                this.health = 90;
+                this.cleanliness = 85;
+                this.energy = 95;
+                this.age = 1;
+                this.name = "Питомчик";
+                this.isSleeping = false;
+                this.isSick = false;
+                this.gameId = `pet_${this.userId}_${Date.now().toString(36)}`;
+                this.lastUpdate = Date.now();
+                
+                this.save();
+                this.updateTelegramScore();
+                
+                return "Питомец сброшен! 🔄";
+            }
+            
+            // ПОКАЗАТЬ СООБЩЕНИЕ
+            showMessage(message) {
+                const messageElement = document.getElementById('statusMessage');
+                if (messageElement) {
+                    messageElement.textContent = message;
+                    
+                    // Возвращаем статус через 2 секунды
+                    setTimeout(() => {
+                        if (messageElement.textContent === message) {
+                            messageElement.textContent = this.getStatus();
+                        }
+                    }, 2000);
+                }
+            }
+        }
+        
+        // ============================
+        // УПРАВЛЕНИЕ ИГРОЙ
+        // ============================
+        let pet = null;
+        let gameLoopInterval = null;
+        
+        // ИНИЦИАЛИЗАЦИЯ ИГРЫ
+        function initGame() {
+            console.log('Инициализация игры...');
+            
+            // Инициализируем Telegram
+            initTelegram();
+            
+            // Создаем питомца
+            pet = new VirtualPet();
+            
+            // Обновляем интерфейс
+            updateDisplay();
+            
+            // Настраиваем кнопки
+            setupButtons();
+            
+            // Запускаем игровой цикл
+            gameLoopInterval = setInterval(gameLoop, 1000);
+            
+            // Показываем приветствие
+            setTimeout(() => {
+                if (isTelegram) {
+                    pet.showMessage("Добро пожаловать в Telegram! 🎮");
+                } else {
+                    pet.showMessage("Игра готова! Ухаживайте за питомцем. 😊");
+                }
+            }, 500);
+            
+            console.log('Игра инициализирована');
+        }
+        
+        // ИГРОВОЙ ЦИКЛ
+        function gameLoop() {
+            if (pet && pet.update()) {
+                updateDisplay();
+            }
+        }
+        
+        // ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
+        function updateDisplay() {
+            if (!pet) return;
+            
+            // Обновляем значения
+            document.getElementById('hunger').textContent = Math.round(pet.hunger) + '%';
+            document.getElementById('happiness').textContent = Math.round(pet.happiness) + '%';
+            document.getElementById('health').textContent = Math.round(pet.health) + '%';
+            document.getElementById('cleanliness').textContent = Math.round(pet.cleanliness) + '%';
+            document.getElementById('petName').textContent = pet.name;
+            document.getElementById('statusMessage').textContent = pet.getStatus();
+            
+            // Обновляем кнопку сна
+            const sleepBtn = document.getElementById('sleepBtn');
+            if (sleepBtn) {
+                sleepBtn.querySelector('.icon').textContent = pet.isSleeping ? '⏰' : '💤';
+                sleepBtn.innerHTML = sleepBtn.innerHTML.replace('Уложить спать', pet.isSleeping ? 'Разбудить' : 'Уложить спать');
+            }
+            
+            // Обновляем внешний вид питомца
+            updatePetAppearance();
+        }
+        
+        // ОБНОВЛЕНИЕ ВНЕШНОСТИ ПИТОМЦА
+        function updatePetAppearance() {
+            const petElement = document.getElementById('pet');
+            if (!petElement || !pet) return;
+            
+            // Сбрасываем классы
+            petElement.className = 'pet';
+            
+            // Добавляем классы состояния
+            if (pet.currentAnimation === 'playing') {
+                petElement.classList.add('playing');
+            } else if (pet.isSleeping) {
+                petElement.classList.add('sleeping');
+            } else if (pet.isSick) {
+                petElement.classList.add('sick');
+            } else if (pet.hunger < 30) {
+                petElement.classList.add('hungry');
+            } else if (pet.happiness > 70) {
+                petElement.classList.add('happy');
+            } else if (pet.happiness < 30) {
+                petElement.classList.add('sad');
+            }
+        }
+        
+        // НАСТРОЙКА КНОПОК
+        function setupButtons() {
+            // Кнопка кормления
+            document.getElementById('feedBtn').addEventListener('click', () => {
+                const message = pet.feed();
+                pet.showMessage(message);
+                updateDisplay();
+            });
+            
+            // Кнопка игры
+            document.getElementById('playBtn').addEventListener('click', () => {
+                const message = pet.play();
+                pet.showMessage(message);
+                updateDisplay();
+            });
+            
+            // Кнопка чистки
+            document.getElementById('cleanBtn').addEventListener('click', () => {
+                const message = pet.clean();
+                pet.showMessage(message);
+                updateDisplay();
+            });
+            
+            // Кнопка лечения
+            document.getElementById('healBtn').addEventListener('click', () => {
+                const message = pet.heal();
+                pet.showMessage(message);
+                updateDisplay();
+            });
+            
+            // Кнопка сна
+            document.getElementById('sleepBtn').addEventListener('click', () => {
+                const message = pet.isSleeping ? pet.wakeUp() : pet.sleep();
+                pet.showMessage(message);
+                updateDisplay();
+            });
+            
+            // Кнопка "Поделиться"
+            document.getElementById('shareBtn').addEventListener('click', () => {
+                pet.shareScore();
+            });
+        }
+        
+        // СОХРАНЕНИЕ ПРИ ЗАКРЫТИИ
+        window.addEventListener('beforeunload', () => {
+            if (pet) {
+                pet.save();
+            }
+        });
+        
+        // ЗАПУСК ИГРЫ ПРИ ЗАГРУЗКЕ СТРАНИЦЫ
+        document.addEventListener('DOMContentLoaded', initGame);
+        
+        // ЭКСПОРТ ДЛЯ ОТЛАДКИ
+        window.getPetData = () => {
+            return pet ? {
+                name: pet.name,
+                hunger: pet.hunger,
+                happiness: pet.happiness,
+                health: pet.health,
+                cleanliness: pet.cleanliness,
+                score: pet.updateTelegramScore(),
+                isTelegram: pet.isTelegram,
+                userId: pet.userId
+            } : null;
+        };
+        
+        window.resetGame = () => {
+            if (pet && confirm('Сбросить питомца?')) {
+                pet.reset();
+                updateDisplay();
+                pet.showMessage('Питомец сброшен! 🔄');
+            }
+        };
+    </script>
+</body>
+</html>
